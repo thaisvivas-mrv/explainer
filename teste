@@ -1,0 +1,118 @@
+# Modal para novo processo
+if 'show_modal' not in st.session_state:
+    st.session_state.show_modal = False
+
+if st.session_state.show_modal:
+    # Criar um container para o modal
+    modal = st.container()
+    
+    with modal:
+        # Background overlay
+        st.markdown("""
+        <style>
+            .modal-overlay {
+                position: fixed;
+                top: 0;
+                left: 0;
+                width: 100%;
+                height: 100%;
+                background: rgba(0,0,0,0.5);
+                z-index: 999;
+            }
+            .modal-content {
+                background: white;
+                padding: 2rem;
+                border-radius: 15px;
+                max-width: 600px;
+                margin: 5% auto;
+                position: relative;
+                z-index: 1000;
+            }
+        </style>
+        """, unsafe_allow_html=True)
+        
+        # Conteúdo do modal
+        st.markdown("### 🎬 Criar Novo Processo de Documentação")
+        
+        # Tabs para organizar o processo
+        tab1, tab2 = st.tabs(["📤 Upload", "⚙️ Configurações"])
+        
+        with tab1:
+            st.markdown("#### Faça o upload do vídeo")
+            
+            # Upload area melhorada
+            uploaded_file = st.file_uploader(
+                "Arraste ou clique para selecionar",
+                type=['mp4', 'avi', 'mov', 'mkv'],
+                help="Formatos aceitos: MP4, AVI, MOV, MKV"
+            )
+            
+            if uploaded_file:
+                st.success(f"✅ {uploaded_file.name} selecionado")
+                st.info(f"Tamanho: {uploaded_file.size / 1024 / 1024:.2f} MB")
+                
+                # Preview do vídeo
+                st.video(uploaded_file)
+        
+        with tab2:
+            st.markdown("#### Configurações do Processo")
+            
+            # Seleção de prompt
+            col1, col2 = st.columns([3, 1])
+            with col1:
+                prompt_option = st.selectbox(
+                    "Selecione um prompt cadastrado",
+                    ["Nenhum", "Documentação Técnica", "Tutorial Passo a Passo", "Resumo Executivo"],
+                    help="Escolha um template de prompt pré-configurado"
+                )
+            with col2:
+                if st.button("➕ Novo", help="Criar novo prompt"):
+                    st.session_state.creating_prompt = True
+            
+            # Área para prompt customizado
+            if prompt_option == "Nenhum" or st.session_state.get('creating_prompt', False):
+                prompt_text = st.text_area(
+                    "Digite seu prompt personalizado",
+                    placeholder="Descreva como você quer que o vídeo seja documentado...",
+                    height=150,
+                    help="Seja específico sobre o formato e conteúdo desejado"
+                )
+                
+                if st.session_state.get('creating_prompt', False):
+                    prompt_name = st.text_input("Nome do prompt (para salvar)")
+                    if st.button("💾 Salvar Prompt"):
+                        st.success("Prompt salvo com sucesso!")
+                        st.session_state.creating_prompt = False
+            
+            # Opções adicionais
+            st.markdown("##### Opções Avançadas")
+            col1, col2 = st.columns(2)
+            with col1:
+                include_timestamps = st.checkbox("Incluir timestamps", value=True)
+                generate_summary = st.checkbox("Gerar resumo", value=True)
+            with col2:
+                extract_audio = st.checkbox("Extrair áudio", value=False)
+                create_chapters = st.checkbox("Criar capítulos", value=True)
+        
+        # Botões de ação
+        st.markdown("---")
+        col1, col2 = st.columns(2)
+        with col1:
+            if st.button("Cancelar", use_container_width=True):
+                st.session_state.show_modal = False
+                st.rerun()
+        with col2:
+            if st.button("🚀 Criar Processo", type="primary", use_container_width=True):
+                if uploaded_file:
+                    with st.spinner("Iniciando processo..."):
+                        # Simular processamento
+                        progress_bar = st.progress(0)
+                        for i in range(100):
+                            progress_bar.progress(i + 1)
+                        
+                        st.success("✅ Processo criado com sucesso!")
+                        st.session_state.show_modal = False
+                        st.balloons()
+                        st.rerun()
+                else:
+                    st.error("Por favor, selecione um arquivo de vídeo")
